@@ -1,0 +1,2612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>KNIFE STRIKE PRO – GamerKie Edition</title>
+<style>
+  :root {
+    --bg-top: #0b1020;
+    --bg-bot: #161f38;
+    --panel: rgba(16, 23, 44, 0.92);
+    --panel-border: rgba(255, 255, 255, 0.14);
+    --accent: #ff5722;
+    --accent-glow: rgba(255, 87, 34, 0.45);
+    --gold: #ffca28;
+    --apple: #ff3b5c;
+    --cyan: #00e5ff;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    touch-action: none;
+    background: radial-gradient(circle at 50% 25%, #1e294b 0%, #0b1020 75%, #060913 100%);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text);
+  }
+
+  #game-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* HUD Layer */
+  #hud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 12px 16px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .pill {
+    background: rgba(11, 16, 32, 0.72);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-radius: 999px;
+    padding: 6px 13px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 0.4px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  }
+
+  .pill-score {
+    font-size: 20px;
+    color: #ffffff;
+    padding: 6px 16px;
+  }
+
+  .pill-stage {
+    color: var(--cyan);
+    text-transform: uppercase;
+  }
+
+  .pill-stage.boss {
+    color: #ff5252;
+    border-color: rgba(255, 82, 82, 0.45);
+    box-shadow: 0 0 16px rgba(255, 82, 82, 0.3);
+  }
+
+  .pill-apple {
+    color: #ffd1dc;
+  }
+
+  .icon-btn {
+    pointer-events: auto;
+    cursor: pointer;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid var(--panel-border);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  }
+
+  .icon-btn:hover {
+    transform: translateY(-1px) scale(1.05);
+    border-color: rgba(255, 255, 255, 0.32);
+    background: rgba(30, 41, 75, 0.92);
+  }
+
+  .icon-btn:active {
+    transform: scale(0.94);
+  }
+
+  /* Overlays & Modals */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(6, 9, 19, 0.76);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 25;
+    opacity: 1;
+    transition: opacity 0.22s ease;
+  }
+
+  .overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 410px;
+    max-height: 92vh;
+    overflow-y: auto;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 24px;
+    padding: 24px 22px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    animation: popIn 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0.9) translateY(10px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  .brand-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(0, 229, 255, 0.16), rgba(255, 87, 34, 0.16));
+    border: 1px solid rgba(0, 229, 255, 0.35);
+    color: var(--cyan);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .game-title {
+    font-size: 32px;
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: 0.5px;
+    background: linear-gradient(180deg, #ffffff 15%, #cbd5e1 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 4px;
+  }
+
+  .game-sub {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .stat-box {
+    background: rgba(8, 12, 24, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 10px 6px;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 4px;
+  }
+
+  .stat-val {
+    font-size: 18px;
+    font-weight: 900;
+    color: #fff;
+  }
+
+  .stat-val.gold { color: var(--gold); }
+  .stat-val.cyan { color: var(--cyan); }
+  .stat-val.apple { color: #ff6b81; }
+
+  .btn-primary {
+    width: 100%;
+    padding: 15px 20px;
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #ff6d00 0%, #ff3d00 100%);
+    color: #fff;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 10px 25px var(--accent-glow), inset 0 2px 0 rgba(255, 255, 255, 0.3);
+    transition: transform 0.14s ease, filter 0.14s ease;
+    margin-bottom: 10px;
+  }
+
+  .btn-primary:hover {
+    filter: brightness(1.08);
+    transform: translateY(-2px);
+  }
+
+  .btn-primary:active {
+    transform: translateY(1px) scale(0.98);
+  }
+
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .btn-secondary {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.14s ease, transform 0.14s ease;
+  }
+
+  .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.13);
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary:active {
+    transform: scale(0.97);
+  }
+
+  .btn-continue {
+    background: linear-gradient(135deg, #00b0ff 0%, #0081cb 100%);
+    border: none;
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(0, 176, 255, 0.35);
+    margin-bottom: 10px;
+  }
+
+  .hint-text {
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* Armory Modal */
+  .armory-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .armory-title {
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+  }
+
+  .armory-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+    background: rgba(8, 12, 24, 0.65);
+    padding: 4px;
+    border-radius: 12px;
+  }
+
+  .tab-btn {
+    padding: 8px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 800;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    cursor: pointer;
+  }
+
+  .tab-btn.active {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+  }
+
+  .items-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .item-card {
+    background: rgba(8, 12, 24, 0.72);
+    border: 1.5px solid rgba(255, 255, 255, 0.09);
+    border-radius: 16px;
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+  }
+
+  .item-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+
+  .item-card.equipped {
+    border-color: var(--cyan);
+    background: rgba(0, 229, 255, 0.09);
+    box-shadow: 0 0 18px rgba(0, 229, 255, 0.2);
+  }
+
+  .item-card.locked {
+    opacity: 0.82;
+  }
+
+  .item-preview {
+    width: 64px;
+    height: 64px;
+  }
+
+  .item-name {
+    font-size: 12px;
+    font-weight: 800;
+    color: #fff;
+  }
+
+  .item-status {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--muted);
+  }
+
+  .item-card.equipped .item-status {
+    background: var(--cyan);
+    color: #05101c;
+  }
+
+  .item-status.buyable {
+    background: rgba(255, 59, 92, 0.22);
+    color: #ff8fa3;
+    border: 1px solid rgba(255, 59, 92, 0.4);
+  }
+
+  .item-status.stage-lock {
+    background: rgba(255, 202, 40, 0.16);
+    color: var(--gold);
+  }
+
+  .new-record-badge {
+    display: inline-block;
+    background: linear-gradient(90deg, #ffca28, #ff6f00);
+    color: #140c00;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 3px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.9px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  @media (max-height: 540px) {
+    .card { padding: 14px 16px; }
+    .game-title { font-size: 24px; }
+    .stats-grid { margin-bottom: 12px; }
+    .btn-primary { padding: 11px 16px; font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<div id="game-wrapper">
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Active Gameplay HUD -->
+  <div id="hud">
+    <div class="hud-group">
+      <div class="pill pill-stage" id="hud-stage">STAGE 1</div>
+      <div class="pill pill-apple" id="hud-apples">🍎 <span>0</span></div>
+    </div>
+    <div class="pill pill-score" id="hud-score">0</div>
+    <div class="hud-group">
+      <button class="icon-btn" id="btn-hud-armory" title="Knife & Target Armory" aria-label="Armory">🗡️</button>
+      <button class="icon-btn" id="btn-hud-juice" title="Toggle Screen Shake & Haptics" aria-label="Juice">⚡</button>
+      <button class="icon-btn" id="btn-hud-sound" title="Toggle Sound" aria-label="Sound">🔊</button>
+    </div>
+  </div>
+
+  <!-- Title / Start Overlay -->
+  <div class="overlay" id="start-overlay">
+    <div class="card">
+      <div class="brand-badge">GamerKie Presents</div>
+      <h1 class="game-title">KNIFE STRIKE PRO</h1>
+      <div class="game-sub">GamerKie Edition</div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Best Score</div>
+          <div class="stat-val gold" id="menu-best-score">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Best Stage</div>
+          <div class="stat-val cyan" id="menu-best-stage">1</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Apples</div>
+          <div class="stat-val apple" id="menu-apples">0</div>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="btn-play">PLAY</button>
+      <div class="btn-row">
+        <button class="btn-secondary" id="btn-open-armory">🗡️ Armory</button>
+        <button class="btn-secondary" id="btn-menu-sound">🔊 Sound: ON</button>
+      </div>
+      <div class="hint-text">Tap, Click, or Press <b>SPACE</b> to throw knives</div>
+    </div>
+  </div>
+
+  <!-- Game Over Overlay -->
+  <div class="overlay hidden" id="gameover-overlay">
+    <div class="card">
+      <div class="brand-badge">GamerKie Presents</div>
+      <div id="new-record-tag" class="new-record-badge hidden">★ NEW HIGH SCORE ★</div>
+      <h2 class="game-title" style="font-size: 28px; margin-bottom: 14px;">BLADE DEFLECTED!</h2>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Score</div>
+          <div class="stat-val" id="go-score">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Stage</div>
+          <div class="stat-val cyan" id="go-stage">1</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Best</div>
+          <div class="stat-val gold" id="go-best">0</div>
+        </div>
+      </div>
+
+      <button class="btn-secondary btn-continue hidden" id="btn-continue">⚡ Second Chance (15 🍎)</button>
+      <button class="btn-primary" id="btn-retry">PLAY AGAIN</button>
+      <div class="btn-row">
+        <button class="btn-secondary" id="btn-go-armory">🗡️ Armory</button>
+        <button class="btn-secondary" id="btn-go-home">🏠 Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Knife & Target Armory Modal -->
+  <div class="overlay hidden" id="armory-overlay">
+    <div class="card" style="max-width: 440px;">
+      <div class="armory-header">
+        <div class="armory-title">🗡️ ARMORY</div>
+        <div class="pill pill-apple" style="padding: 4px 11px;">🍎 <span id="armory-apples">0</span></div>
+        <button class="icon-btn" id="btn-close-armory" style="width: 32px; height: 32px; font-size: 14px;">✕</button>
+      </div>
+
+      <div class="armory-tabs">
+        <button class="tab-btn active" id="tab-knives">Knives (6)</button>
+        <button class="tab-btn" id="tab-targets">Targets (4)</button>
+      </div>
+
+      <div class="items-grid" id="armory-grid"></div>
+
+      <button class="btn-secondary" id="btn-armory-done">Done</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+   * 1. PERSISTENCE & GAME CATALOGS
+   * ========================================================================= */
+  const STORAGE_KEY = 'gamerkie_knife_strike_pro_v1';
+
+  const KNIVES = [
+    {
+      id: 'classic',
+      name: 'Classic Steel',
+      unlockType: 'free',
+      cost: 0,
+      bladeMain: '#e2e8f0',
+      bladeEdge: '#ffffff',
+      bladeDark: '#94a3b8',
+      guard: '#cbd5e1',
+      handle: '#334155',
+      pommel: '#ff5722',
+      trail: 'rgba(226, 232, 240, 0.35)',
+      shape: 'dagger'
+    },
+    {
+      id: 'cyber',
+      name: 'Neon Cyber',
+      unlockType: 'apples',
+      cost: 15,
+      bladeMain: '#00e5ff',
+      bladeEdge: '#e0ffff',
+      bladeDark: '#00838f',
+      guard: '#ff2a85',
+      handle: '#0f172a',
+      pommel: '#00e5ff',
+      trail: 'rgba(0, 229, 255, 0.45)',
+      shape: 'cyber'
+    },
+    {
+      id: 'kunai',
+      name: 'Shadow Kunai',
+      unlockType: 'apples',
+      cost: 30,
+      bladeMain: '#475569',
+      bladeEdge: '#c084fc',
+      bladeDark: '#1e293b',
+      guard: '#7e22ce',
+      handle: '#090d16',
+      pommel: '#a855f7',
+      trail: 'rgba(168, 85, 247, 0.4)',
+      shape: 'kunai'
+    },
+    {
+      id: 'golden',
+      name: 'Golden Fang',
+      unlockType: 'stage',
+      cost: 5,
+      bladeMain: '#ffca28',
+      bladeEdge: '#fff9c4',
+      bladeDark: '#ff8f00',
+      guard: '#ffffff',
+      handle: '#5d4037',
+      pommel: '#ffca28',
+      trail: 'rgba(255, 202, 40, 0.45)',
+      shape: 'fang'
+    },
+    {
+      id: 'inferno',
+      name: 'Inferno Cleaver',
+      unlockType: 'apples',
+      cost: 50,
+      bladeMain: '#ff5722',
+      bladeEdge: '#ffeb3b',
+      bladeDark: '#b71c1c',
+      guard: '#212121',
+      handle: '#3e2723',
+      pommel: '#ff9100',
+      trail: 'rgba(255, 87, 34, 0.5)',
+      shape: 'cleaver'
+    },
+    {
+      id: 'frost',
+      name: 'Frost Stiletto',
+      unlockType: 'stage',
+      cost: 10,
+      bladeMain: '#80deea',
+      bladeEdge: '#ffffff',
+      bladeDark: '#0288d1',
+      guard: '#b3e5fc',
+      handle: '#1a237e',
+      pommel: '#00e5ff',
+      trail: 'rgba(128, 222, 234, 0.5)',
+      shape: 'stiletto'
+    }
+  ];
+
+  const TARGET_SKINS = [
+    {
+      id: 'oak',
+      name: 'Ancient Oak',
+      unlockType: 'free',
+      cost: 0,
+      barkOuter: '#4e342e',
+      barkInner: '#6d4c41',
+      woodMain: '#d7a86e',
+      woodRing: '#b8834a',
+      woodCore: '#8d5b2c',
+      splinter: '#c69359'
+    },
+    {
+      id: 'birch',
+      name: 'Silver Birch',
+      unlockType: 'apples',
+      cost: 20,
+      barkOuter: '#37474f',
+      barkInner: '#cfd8dc',
+      woodMain: '#f5ebd6',
+      woodRing: '#d7c4a3',
+      woodCore: '#a1887f',
+      splinter: '#e6d7b9'
+    },
+    {
+      id: 'crimson',
+      name: 'Crimson Redwood',
+      unlockType: 'apples',
+      cost: 40,
+      barkOuter: '#3e1418',
+      barkInner: '#6e2228',
+      woodMain: '#c95b4b',
+      woodRing: '#99382b',
+      woodCore: '#5e1d16',
+      splinter: '#b5493a'
+    },
+    {
+      id: 'obsidian',
+      name: 'Cyber Core',
+      unlockType: 'stage',
+      cost: 5,
+      barkOuter: '#0f172a',
+      barkInner: '#00e5ff',
+      woodMain: '#1e293b',
+      woodRing: '#334155',
+      woodCore: '#00b0ff',
+      splinter: '#38bdf8'
+    }
+  ];
+
+  const defaultSave = {
+    bestScore: 0,
+    bestStage: 1,
+    apples: 0,
+    unlockedKnives: ['classic'],
+    equippedKnife: 'classic',
+    unlockedTargets: ['oak'],
+    equippedTarget: 'oak',
+    muted: false,
+    juice: true
+  };
+
+  let save = loadSave();
+
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { ...defaultSave };
+      const parsed = JSON.parse(raw);
+      return {
+        ...defaultSave,
+        ...parsed,
+        unlockedKnives: Array.isArray(parsed.unlockedKnives) ? parsed.unlockedKnives : ['classic'],
+        unlockedTargets: Array.isArray(parsed.unlockedTargets) ? parsed.unlockedTargets : ['oak']
+      };
+    } catch (e) {
+      return { ...defaultSave };
+    }
+  }
+
+  function persistSave() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(save));
+    } catch (e) {
+      // Ignore storage quota errors inside sandboxed iframes
+    }
+  }
+
+  /* =========================================================================
+   * 2. PROCEDURAL WEB AUDIO SYNTHESIZER
+   * ========================================================================= */
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.noiseBuffer = null;
+    }
+
+    init() {
+      if (this.ctx) {
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        return;
+      }
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      this.ctx = new AudioCtx();
+      // Pre-build 1s white noise buffer for whooshes, wood crack, and shatter
+      const sr = this.ctx.sampleRate;
+      this.noiseBuffer = this.ctx.createBuffer(1, sr, sr);
+      const data = this.noiseBuffer.getChannelData(0);
+      for (let i = 0; i < sr; i++) data[i] = Math.random() * 2 - 1;
+    }
+
+    playThrow() {
+      if (save.muted) return;
+      this.init();
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime;
+
+      // High-velocity air whoosh
+      if (this.noiseBuffer) {
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(900, t);
+        filter.frequency.exponentialRampToValueAtTime(2600, t + 0.09);
+        filter.Q.value = 1.8;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.01, t);
+        gain.gain.linearRampToValueAtTime(0.22, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        src.start(t);
+        src.stop(t + 0.12);
+      }
+
+      // Subtle blade zip sine
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(520, t);
+      osc.frequency.exponentialRampToValueAtTime(1250, t + 0.08);
+      g.gain.setValueAtTime(0.09, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+      osc.connect(g);
+      g.connect(this.ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.095);
+    }
+
+    playWoodStick(combo = 0) {
+      if (save.muted) return;
+      this.init();
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime;
+
+      // Punchy low wood thump
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      const baseFreq = 165 + Math.min(combo, 12) * 8;
+      osc.frequency.setValueAtTime(baseFreq, t);
+      osc.frequency.exponentialRampToValueAtTime(48, t + 0.11);
+
+      gain.gain.setValueAtTime(0.42, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.13);
+
+      // Crisp wood fiber transient
+      if (this.noiseBuffer) {
+        const n = this.ctx.createBufferSource();
+        n.buffer = this.noiseBuffer;
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(1400, t);
+        bp.Q.value = 2.4;
+        const ng = this.ctx.createGain();
+        ng.gain.setValueAtTime(0.28, t);
+        ng.gain.exponentialRampToValueAtTime(0.001, t + 0.055);
+        n.connect(bp);
+        bp.connect(ng);
+        ng.connect(this.ctx.destination);
+        n.start(t);
+        n.stop(t + 0.06);
+      }
+    }
+
+    playAppleSlice() {
+      if (save.muted) return;
+      this.init();
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime;
+
+      // Juicy ascending dual chime
+      [660, 990, 1320].forEach((freq, idx) => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        const start = t + idx * 0.032;
+        osc.frequency.setValueAtTime(freq, start);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.18, start + 0.12);
+        g.gain.setValueAtTime(0.18, start);
+        g.gain.exponentialRampToValueAtTime(0.001, start + 0.14);
+        osc.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.15);
+      });
+    }
+
+    playMetalClang() {
+      if (save.muted) return;
+      this.init();
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime;
+
+      // Inharmonic metallic bell partials
+      const ratios = [1180, 1745, 2490, 3410];
+      ratios.forEach((freq, i) => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = i % 2 === 0 ? 'square' : 'sawtooth';
+        osc.frequency.setValueAtTime(freq, t);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.86, t + 0.34);
+
+        g.gain.setValueAtTime(0.16 / (i + 1), t);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.36);
+
+        osc.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.38);
+      });
+    }
+
+    playStageClear(isBoss = false) {
+      if (save.muted) return;
+      this.init();
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime;
+
+      // Wood shatter burst
+      if (this.noiseBuffer) {
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(1600, t);
+        lp.frequency.exponentialRampToValueAtTime(180, t + 0.35);
+        const ng = this.ctx.createGain();
+        ng.gain.setValueAtTime(0.45, t);
+        ng.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+        src.connect(lp);
+        lp.connect(ng);
+        ng.connect(this.ctx.destination);
+        src.start(t);
+        src.stop(t + 0.38);
+      }
+
+      // Celebratory arpeggio
+      const notes = isBoss ? [523.25, 659.25, 783.99, 1046.5, 1318.5] : [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, idx) => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'triangle';
+        const st = t + 0.04 + idx * 0.06;
+        osc.frequency.setValueAtTime(freq, st);
+        g.gain.setValueAtTime(0.2, st);
+        g.gain.exponentialRampToValueAtTime(0.001, st + 0.25);
+        osc.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(st);
+        osc.stop(st + 0.26);
+      });
+    }
+
+    playNewRecord() {
+      if (save.muted) return;
+      this.init();
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime;
+      const notes = [587.33, 739.99, 880, 1174.66];
+      notes.forEach((freq, i) => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        const st = t + i * 0.075;
+        osc.frequency.setValueAtTime(freq, st);
+        g.gain.setValueAtTime(0.18, st);
+        g.gain.exponentialRampToValueAtTime(0.001, st + 0.32);
+        osc.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(st);
+        osc.stop(st + 0.34);
+      });
+    }
+
+    playClick() {
+      if (save.muted) return;
+      this.init();
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(720, t);
+      osc.frequency.exponentialRampToValueAtTime(420, t + 0.045);
+      g.gain.setValueAtTime(0.12, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+      osc.connect(g);
+      g.connect(this.ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.055);
+    }
+  }
+
+  const sfx = new SoundEngine();
+
+  /* =========================================================================
+   * 3. CANVAS & RESPONSIVE SCALING SETUP
+   * ========================================================================= */
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  let viewW = 400;
+  let viewH = 700;
+  let dpr = 1;
+
+  // Dynamic arena metrics computed on resize
+  const arena = {
+    cx: 200,
+    cy: 240,
+    wheelRadius: 84,
+    readyY: 580,
+    knifeLen: 88,
+    knifeWidth: 16,
+    scale: 1
+  };
+
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    viewW = Math.max(280, rect.width);
+    viewH = Math.max(360, rect.height);
+    dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+    canvas.width = Math.round(viewW * dpr);
+    canvas.height = Math.round(viewH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Responsive proportions for portrait, landscape, and compact iframes
+    const minDim = Math.min(viewW, viewH * 0.85);
+    arena.scale = Math.max(0.65, Math.min(1.28, minDim / 430));
+    arena.cx = viewW * 0.5;
+    arena.cy = Math.max(135 * arena.scale, viewH * 0.34);
+    arena.wheelRadius = 86 * arena.scale;
+    arena.knifeLen = 88 * arena.scale;
+    arena.knifeWidth = 16 * arena.scale;
+    arena.readyY = Math.min(viewH - 64 * arena.scale, Math.max(arena.cy + arena.wheelRadius + 155 * arena.scale, viewH * 0.82));
+  }
+
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  /* =========================================================================
+   * 4. GAME STATE & STAGE GENERATOR
+   * ========================================================================= */
+  const STATE = {
+    MENU: 'MENU',
+    PLAYING: 'PLAYING',
+    STAGE_CLEAR: 'STAGE_CLEAR',
+    GAMEOVER: 'GAMEOVER'
+  };
+
+  const BOSS_NAMES = [
+    'THE IRON SAW',
+    'CHRONO CORE',
+    'CRIMSON REACTOR',
+    'OBSIDIAN TITAN',
+    'SOLAR VORTEX'
+  ];
+
+  const game = {
+    state: STATE.MENU,
+    score: 0,
+    stage: 1,
+    sessionApples: 0,
+    isNewRecord: false,
+    usedSecondChance: false,
+    stageTitle: '',
+    isBoss: false,
+
+    // Target wheel state
+    wheelAngle: 0,
+    wheelAngularVel: 1.8,
+    wheelTime: 0,
+    patternType: 'constant',
+    patternParams: {},
+    reverseWarning: 0, // > 0 when about to reverse direction
+    wheelOffsetX: 0,
+    wheelOffsetY: 0,
+    wheelVelX: 0,
+    wheelVelY: 0,
+    wheelSquash: 0,
+    hitFlash: 0,
+    wheelEntryScale: 1,
+
+    // Stage entities
+    knivesTotal: 7,
+    knivesLeft: 7,
+    stuckKnives: [], // { angle, isObstacle }
+    apples: [],      // { angle, collected, pulse }
+    shields: [],     // { angle, arcWidth, oscAmp, oscSpeed, baseAngle }
+
+    // Active thrown knife
+    activeKnife: null, // { x, y, prevY, vy, state: 'flying' | 'deflecting', vx, rot, vrot }
+    readyRecoilY: 0,
+
+    // Juice & FX
+    hitstopTimer: 0,
+    shakeTime: 0,
+    shakeIntensity: 0,
+    particles: [],
+    shatterPieces: [],
+    floatingTexts: [],
+    bladeTrails: [],
+    stageClearTimer: 0,
+    comboCount: 0
+  };
+
+  function normalizeAngle(a) {
+    const TWO_PI = Math.PI * 2;
+    return ((a % TWO_PI) + TWO_PI) % TWO_PI;
+  }
+
+  function angleDiff(a, b) {
+    let d = normalizeAngle(a) - normalizeAngle(b);
+    if (d > Math.PI) d -= Math.PI * 2;
+    if (d < -Math.PI) d += Math.PI * 2;
+    return d;
+  }
+
+  function buildStage(stageNum) {
+    game.stage = stageNum;
+    game.isBoss = stageNum % 5 === 0;
+    game.stageTitle = game.isBoss
+      ? `BOSS: ${BOSS_NAMES[(Math.floor(stageNum / 5) - 1) % BOSS_NAMES.length]}`
+      : `STAGE ${stageNum}`;
+
+    game.wheelAngle = 0;
+    game.wheelTime = 0;
+    game.reverseWarning = 0;
+    game.wheelOffsetX = 0;
+    game.wheelOffsetY = 0;
+    game.wheelVelX = 0;
+    game.wheelVelY = 0;
+    game.wheelSquash = 0;
+    game.hitFlash = 0;
+    game.wheelEntryScale = 0.15;
+    game.activeKnife = null;
+    game.readyRecoilY = 24;
+    game.stuckKnives = [];
+    game.apples = [];
+    game.shields = [];
+    game.shatterPieces = [];
+    game.comboCount = 0;
+
+    // Determine knife count
+    if (stageNum === 1) game.knivesTotal = 6;
+    else if (stageNum === 2) game.knivesTotal = 7;
+    else if (game.isBoss) game.knivesTotal = Math.min(13, 9 + Math.floor(stageNum / 5));
+    else game.knivesTotal = Math.min(12, 7 + Math.floor(stageNum * 0.45));
+
+    game.knivesLeft = game.knivesTotal;
+
+    // Configure rotation pattern
+    const dir = stageNum % 2 === 0 ? -1 : 1;
+    const speedScale = Math.min(2.1, 1 + (stageNum - 1) * 0.065);
+
+    if (stageNum === 1) {
+      game.patternType = 'constant';
+      game.patternParams = { baseVel: 1.75 };
+    } else if (stageNum === 2) {
+      game.patternType = 'constant';
+      game.patternParams = { baseVel: -2.1 };
+    } else if (game.isBoss) {
+      game.patternType = 'boss_chaos';
+      game.patternParams = {
+        baseVel: 2.35 * dir * Math.min(1.55, 1 + stageNum * 0.025),
+        cyclePeriod: 3.4
+      };
+    } else {
+      const modes = ['sine', 'reverse', 'burst', 'constant'];
+      const chosen = modes[(stageNum + Math.floor(stageNum / 3)) % modes.length];
+      game.patternType = chosen;
+      if (chosen === 'sine') {
+        game.patternParams = {
+          baseVel: 1.9 * dir * speedScale,
+          amp: 1.45 * speedScale,
+          freq: 1.9
+        };
+      } else if (chosen === 'reverse') {
+        game.patternParams = {
+          speed: 2.25 * speedScale,
+          period: Math.max(2.1, 3.2 - stageNum * 0.05)
+        };
+      } else if (chosen === 'burst') {
+        game.patternParams = {
+          minSpeed: 0.7 * dir,
+          maxSpeed: 3.4 * dir * Math.min(1.4, speedScale),
+          period: 2.6
+        };
+      } else {
+        game.patternParams = {
+          baseVel: 2.35 * dir * speedScale
+        };
+      }
+    }
+
+    // Place pre-planted obstacle knives (after Stage 1)
+    const occupiedAngles = [];
+    const minSep = 0.36; // ~20.6 degrees
+
+    function canPlaceAt(ang, sep = minSep) {
+      return occupiedAngles.every(existing => Math.abs(angleDiff(ang, existing)) >= sep);
+    }
+
+    let obstacleCount = 0;
+    if (stageNum === 2) obstacleCount = 1;
+    else if (stageNum >= 3 && !game.isBoss) obstacleCount = Math.min(4, 1 + Math.floor(stageNum / 3));
+    else if (game.isBoss) obstacleCount = Math.min(4, 2 + Math.floor(stageNum / 10));
+
+    for (let i = 0; i < obstacleCount; i++) {
+      for (let attempt = 0; attempt < 25; attempt++) {
+        const candidate = Math.random() * Math.PI * 2;
+        if (canPlaceAt(candidate, 0.48)) {
+          occupiedAngles.push(candidate);
+          game.stuckKnives.push({ angle: candidate, isObstacle: true });
+          break;
+        }
+      }
+    }
+
+    // Add armored shield plates on stage 4+ or Boss stages
+    if (game.isBoss || (stageNum >= 4 && stageNum % 3 === 1)) {
+      const shieldCount = game.isBoss && stageNum >= 10 ? 2 : 1;
+      for (let s = 0; s < shieldCount; s++) {
+        for (let attempt = 0; attempt < 25; attempt++) {
+          const candidate = Math.random() * Math.PI * 2;
+          if (canPlaceAt(candidate, 0.65)) {
+            occupiedAngles.push(candidate);
+            game.shields.push({
+              baseAngle: candidate,
+              angle: candidate,
+              arcWidth: game.isBoss ? 0.44 : 0.36,
+              oscAmp: game.isBoss ? 0.25 : 0,
+              oscSpeed: 2.2
+            });
+            break;
+          }
+        }
+      }
+    }
+
+    // Spawn Apples along unoccupied rim positions
+    const appleChance = game.isBoss ? 1.0 : 0.78;
+    const maxApples = game.isBoss ? 3 : (stageNum >= 4 ? 2 : 1);
+    if (Math.random() < appleChance) {
+      const numApples = 1 + Math.floor(Math.random() * maxApples);
+      for (let a = 0; a < numApples; a++) {
+        for (let attempt = 0; attempt < 30; attempt++) {
+          const candidate = Math.random() * Math.PI * 2;
+          if (canPlaceAt(candidate, 0.38)) {
+            occupiedAngles.push(candidate);
+            game.apples.push({
+              angle: candidate,
+              collected: false,
+              pulse: Math.random() * Math.PI * 2
+            });
+            break;
+          }
+        }
+      }
+    }
+
+    updateHUD();
+  }
+
+  /* =========================================================================
+   * 5. JUICE, PARTICLES & HAPTICS
+   * ========================================================================= */
+  function triggerShake(intensity = 7, duration = 0.16) {
+    if (!save.juice) return;
+    game.shakeIntensity = Math.max(game.shakeIntensity, intensity);
+    game.shakeTime = Math.max(game.shakeTime, duration);
+  }
+
+  function triggerVibrate(pattern) {
+    if (!save.juice) return;
+    if (navigator.vibrate) {
+      try { navigator.vibrate(pattern); } catch (e) {}
+    }
+  }
+
+  function spawnFloatingText(x, y, text, color = '#ffffff', size = 18) {
+    game.floatingTexts.push({
+      x,
+      y,
+      vy: -65,
+      text,
+      color,
+      size,
+      life: 0.85,
+      maxLife: 0.85
+    });
+  }
+
+  function spawnWoodChips(x, y, colorMain, colorDark) {
+    for (let i = 0; i < 14; i++) {
+      const angle = Math.PI * 0.1 + Math.random() * Math.PI * 0.8 + (Math.random() < 0.5 ? 0 : Math.PI);
+      const speed = 90 + Math.random() * 240;
+      game.particles.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 60,
+        gravity: 680,
+        size: (3 + Math.random() * 5) * arena.scale,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 16,
+        color: i % 2 === 0 ? colorMain : colorDark,
+        shape: 'rect',
+        life: 0.45 + Math.random() * 0.25,
+        maxLife: 0.7
+      });
+    }
+  }
+
+  function spawnMetalSparks(x, y) {
+    for (let i = 0; i < 24; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 150 + Math.random() * 340;
+      game.particles.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 80,
+        gravity: 520,
+        size: (2.2 + Math.random() * 3) * arena.scale,
+        rot: angle,
+        vrot: 0,
+        color: i % 3 === 0 ? '#ffffff' : (i % 2 === 0 ? '#ffca28' : '#ff5722'),
+        shape: 'spark',
+        life: 0.35 + Math.random() * 0.25,
+        maxLife: 0.6
+      });
+    }
+  }
+
+  function spawnAppleBurst(x, y) {
+    // Two flying apple halves
+    [-1, 1].forEach(dir => {
+      game.particles.push({
+        x: x + dir * 6 * arena.scale,
+        y,
+        vx: dir * (110 + Math.random() * 70),
+        vy: -170 - Math.random() * 60,
+        gravity: 650,
+        size: 13 * arena.scale,
+        rot: dir * 0.3,
+        vrot: dir * 9,
+        color: '#ff2e55',
+        shape: dir === -1 ? 'appleHalfL' : 'appleHalfR',
+        life: 0.75,
+        maxLife: 0.75
+      });
+    });
+
+    // Juicy red & crisp white droplets
+    for (let i = 0; i < 16; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 70 + Math.random() * 210;
+      game.particles.push({
+        x,
+        y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 50,
+        gravity: 540,
+        size: (3 + Math.random() * 4) * arena.scale,
+        rot: 0,
+        vrot: 0,
+        color: i % 3 === 0 ? '#fff5f7' : '#ff2e55',
+        shape: 'circle',
+        life: 0.45 + Math.random() * 0.25,
+        maxLife: 0.7
+      });
+    }
+  }
+
+  function spawnWheelShatter() {
+    const skin = getTargetSkin();
+    const pieces = 10;
+    const r = arena.wheelRadius;
+    for (let i = 0; i < pieces; i++) {
+      const a0 = (i / pieces) * Math.PI * 2 + game.wheelAngle;
+      const a1 = ((i + 1) / pieces) * Math.PI * 2 + game.wheelAngle;
+      const midA = (a0 + a1) * 0.5;
+      const speed = 160 + Math.random() * 180;
+      game.shatterPieces.push({
+        x: arena.cx + Math.cos(midA) * (r * 0.35),
+        y: arena.cy + Math.sin(midA) * (r * 0.35),
+        vx: Math.cos(midA) * speed,
+        vy: Math.sin(midA) * speed - 190,
+        rot: 0,
+        vrot: (Math.random() - 0.5) * 11,
+        a0,
+        a1,
+        r,
+        skin,
+        life: 1.0,
+        maxLife: 1.0
+      });
+    }
+
+    // Stuck knives also fly outward
+    const knifeSkin = getKnifeSkin();
+    game.stuckKnives.forEach(k => {
+      const worldA = k.angle + game.wheelAngle;
+      const dist = r + arena.knifeLen * 0.35;
+      const kx = arena.cx + Math.cos(worldA) * dist;
+      const ky = arena.cy + Math.sin(worldA) * dist;
+      const sp = 180 + Math.random() * 190;
+      game.particles.push({
+        x: kx,
+        y: ky,
+        vx: Math.cos(worldA) * sp,
+        vy: Math.sin(worldA) * sp - 200,
+        gravity: 720,
+        size: arena.knifeLen,
+        rot: worldA + Math.PI * 0.5,
+        vrot: (Math.random() - 0.5) * 14,
+        skin: k.isObstacle ? KNIVES[0] : knifeSkin,
+        shape: 'knife',
+        life: 0.9,
+        maxLife: 0.9
+      });
+    });
+  }
+
+  /* =========================================================================
+   * 6. INPUT HANDLING
+   * ========================================================================= */
+  function throwKnife() {
+    if (game.state !== STATE.PLAYING) return;
+    if (game.activeKnife !== null) return;
+    if (game.knivesLeft <= 0) return;
+
+    sfx.playThrow();
+    game.activeKnife = {
+      x: arena.cx,
+      y: arena.readyY,
+      prevY: arena.readyY,
+      vy: -2350 * arena.scale,
+      vx: 0,
+      rot: 0,
+      vrot: 0,
+      state: 'flying'
+    };
+    game.readyRecoilY = 18;
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    sfx.init();
+    if (game.state === STATE.PLAYING) {
+      throwKnife();
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+      if (!document.getElementById('armory-overlay').classList.contains('hidden')) return;
+      e.preventDefault();
+      sfx.init();
+      if (game.state === STATE.PLAYING) {
+        throwKnife();
+      } else if (game.state === STATE.MENU) {
+        startNewRun();
+      } else if (game.state === STATE.GAMEOVER) {
+        startNewRun();
+      }
+    }
+  });
+
+  /* =========================================================================
+   * 7. PHYSICS, ROTATION & SWEPT COLLISION DETECTION
+   * ========================================================================= */
+  function updateWheelMotion(dt) {
+    game.wheelTime += dt;
+    const t = game.wheelTime;
+    const p = game.patternParams;
+    let targetVel = game.wheelAngularVel;
+
+    if (game.patternType === 'constant') {
+      targetVel = p.baseVel;
+    } else if (game.patternType === 'sine') {
+      targetVel = p.baseVel + Math.sin(t * p.freq) * p.amp;
+    } else if (game.patternType === 'reverse') {
+      const cycle = t % (p.period * 2);
+      const half = cycle < p.period ? 0 : 1;
+      const phaseTime = cycle % p.period;
+      // Telegraph 0.35s before reversal
+      game.reverseWarning = (p.period - phaseTime < 0.35) ? 1 : 0;
+      const desired = (half === 0 ? 1 : -1) * p.speed;
+      // Smooth quick snap
+      targetVel = game.wheelAngularVel + (desired - game.wheelAngularVel) * Math.min(1, dt * 11);
+    } else if (game.patternType === 'burst') {
+      const phase = (t % p.period) / p.period;
+      const burst = Math.pow(Math.sin(phase * Math.PI), 3);
+      targetVel = p.minSpeed + (p.maxSpeed - p.minSpeed) * burst;
+    } else if (game.patternType === 'boss_chaos') {
+      const phase = (t % p.cyclePeriod) / p.cyclePeriod;
+      if (phase < 0.45) {
+        targetVel = p.baseVel * 1.25;
+        game.reverseWarning = phase > 0.36 ? 1 : 0;
+      } else if (phase < 0.58) {
+        targetVel = 0.25 * Math.sign(p.baseVel);
+        game.reverseWarning = 0;
+      } else if (phase < 0.9) {
+        targetVel = -p.baseVel * 1.35;
+        game.reverseWarning = phase > 0.81 ? 1 : 0;
+      } else {
+        targetVel = 0;
+        game.reverseWarning = 1;
+      }
+    }
+
+    game.wheelAngularVel = targetVel;
+    game.wheelAngle = normalizeAngle(game.wheelAngle + game.wheelAngularVel * dt);
+
+    // Update oscillating shields
+    game.shields.forEach(s => {
+      if (s.oscAmp > 0) {
+        s.angle = normalizeAngle(s.baseAngle + Math.sin(t * s.oscSpeed) * s.oscAmp);
+      }
+    });
+
+    // Spring-damper recoil on wheel impact
+    const springK = 260;
+    const damping = 18;
+    const ax = -springK * game.wheelOffsetX - damping * game.wheelVelX;
+    const ay = -springK * game.wheelOffsetY - damping * game.wheelVelY;
+    game.wheelVelX += ax * dt;
+    game.wheelVelY += ay * dt;
+    game.wheelOffsetX += game.wheelVelX * dt;
+    game.wheelOffsetY += game.wheelVelY * dt;
+
+    game.wheelSquash = Math.max(0, game.wheelSquash - dt * 6.5);
+    game.hitFlash = Math.max(0, game.hitFlash - dt * 7.5);
+    game.wheelEntryScale += (1 - game.wheelEntryScale) * Math.min(1, dt * 14);
+  }
+
+  function checkAndResolveKnifeStep(yFrom, yTo) {
+    const k = game.activeKnife;
+    if (!k || k.state !== 'flying') return false;
+
+    const tipOffset = arena.knifeLen * 0.5;
+    const tipFrom = yFrom - tipOffset;
+    const tipTo = yTo - tipOffset;
+
+    const rimBottomY = arena.cy + arena.wheelRadius;
+    const outerAppleOrbit = arena.wheelRadius + 22 * arena.scale;
+
+    // 1. Check Apple slice along the swept segment [tipFrom, tipTo]
+    for (let i = 0; i < game.apples.length; i++) {
+      const apple = game.apples[i];
+      if (apple.collected) continue;
+      const worldA = normalizeAngle(apple.angle + game.wheelAngle);
+      const ax = arena.cx + Math.cos(worldA) * outerAppleOrbit;
+      const ay = arena.cy + Math.sin(worldA) * outerAppleOrbit;
+
+      const hitRadius = 21 * arena.scale;
+      if (Math.abs(ax - k.x) <= hitRadius) {
+        const minSegY = Math.min(tipFrom, tipTo) - hitRadius;
+        const maxSegY = Math.max(tipFrom, tipTo) + hitRadius;
+        if (ay >= minSegY && ay <= maxSegY) {
+          apple.collected = true;
+          save.apples += 1;
+          game.sessionApples += 1;
+          game.score += 25;
+          persistSave();
+          updateHUD();
+          sfx.playAppleSlice();
+          spawnAppleBurst(ax, ay);
+          spawnFloatingText(ax, ay - 14 * arena.scale, '+1 🍎  +25', '#ff6b81', 17);
+          triggerVibrate(20);
+        }
+      }
+    }
+
+    // 2. Check collision with existing stuck knives' handles/hilts protruding downward
+    const bottomLocalAngle = Math.PI * 0.5; // Bottom of wheel in screen coords (angle = PI/2)
+    const minKnifeAngularSep = 0.185; // ~10.6 degrees exact blade-to-hilt clearance
+
+    // Check if knife tip reaches the hilt zone of any bottom-facing stuck knife
+    const hiltOuterY = rimBottomY + arena.knifeLen * 0.52;
+    if (tipTo <= hiltOuterY && tipFrom >= rimBottomY - 12 * arena.scale) {
+      for (let i = 0; i < game.stuckKnives.length; i++) {
+        const stuck = game.stuckKnives[i];
+        const worldA = normalizeAngle(stuck.angle + game.wheelAngle);
+        const diff = Math.abs(angleDiff(worldA, bottomLocalAngle));
+        if (diff < minKnifeAngularSep) {
+          triggerDeflect(k.x, Math.max(tipTo, rimBottomY + 12 * arena.scale));
+          return true;
+        }
+      }
+    }
+
+    // 3. Check if knife tip reaches the target wheel rim
+    if (tipTo <= rimBottomY) {
+      // Exact impact angle on the rotating wheel
+      const impactLocalAngle = normalizeAngle(bottomLocalAngle - game.wheelAngle);
+
+      // Check armor shields first
+      for (let i = 0; i < game.shields.length; i++) {
+        const sh = game.shields[i];
+        if (Math.abs(angleDiff(impactLocalAngle, sh.angle)) <= sh.arcWidth * 0.5 + 0.06) {
+          triggerDeflect(k.x, rimBottomY);
+          return true;
+        }
+      }
+
+      // Check stuck knives at exact rim contact
+      for (let i = 0; i < game.stuckKnives.length; i++) {
+        const stuck = game.stuckKnives[i];
+        if (Math.abs(angleDiff(impactLocalAngle, stuck.angle)) < minKnifeAngularSep) {
+          triggerDeflect(k.x, rimBottomY);
+          return true;
+        }
+      }
+
+      // Clean hit! Embed knife into wheel
+      embedKnife(impactLocalAngle);
+      return true;
+    }
+
+    return false;
+  }
+
+  function embedKnife(localAngle) {
+    const skin = getTargetSkin();
+    game.stuckKnives.push({
+      angle: localAngle,
+      isObstacle: false
+    });
+
+    game.activeKnife = null;
+    game.knivesLeft -= 1;
+    game.comboCount += 1;
+
+    const points = 10 + (game.isBoss ? 5 : 0);
+    game.score += points;
+    checkHighScore();
+    updateHUD();
+
+    // Tactile impact feedback
+    sfx.playWoodStick(game.comboCount);
+    game.wheelVelY = -145 * arena.scale;
+    game.wheelSquash = 1.0;
+    game.hitFlash = 1.0;
+    game.hitstopTimer = 0.024; // Crisp 1.5-2 frame impact pause
+    triggerShake(5.5, 0.12);
+    triggerVibrate(18);
+
+    const hitX = arena.cx;
+    const hitY = arena.cy + arena.wheelRadius;
+    spawnWoodChips(hitX, hitY, skin.woodMain, skin.barkOuter);
+    spawnFloatingText(hitX + (Math.random() - 0.5) * 30, hitY + 26 * arena.scale, `+${points}`, '#ffffff', 16);
+
+    // Check stage completion
+    if (game.knivesLeft <= 0) {
+      completeStage();
+    }
+  }
+
+  function triggerDeflect(hitX, hitY) {
+    const k = game.activeKnife;
+    k.state = 'deflecting';
+    k.y = hitY + arena.knifeLen * 0.5;
+    k.vx = (Math.random() < 0.5 ? -1 : 1) * (240 + Math.random() * 140) * arena.scale;
+    k.vy = 260 * arena.scale;
+    k.vrot = (k.vx > 0 ? 1 : -1) * 15;
+
+    sfx.playMetalClang();
+    spawnMetalSparks(hitX, hitY);
+    game.hitstopTimer = 0.055;
+    triggerShake(14, 0.32);
+    triggerVibrate([40, 30, 60]);
+
+    game.state = STATE.GAMEOVER;
+    checkHighScore();
+    persistSave();
+
+    setTimeout(() => {
+      if (game.state === STATE.GAMEOVER) {
+        showGameOverModal();
+      }
+    }, 520);
+  }
+
+  function completeStage() {
+    game.state = STATE.STAGE_CLEAR;
+    game.stageClearTimer = 0.92;
+    const bonus = game.isBoss ? 100 : 30;
+    game.score += bonus;
+    if (game.isBoss) {
+      save.apples += 3;
+      game.sessionApples += 3;
+    }
+    if (game.stage + 1 > save.bestStage) {
+      save.bestStage = game.stage + 1;
+    }
+    checkHighScore();
+    persistSave();
+    updateHUD();
+
+    sfx.playStageClear(game.isBoss);
+    spawnWheelShatter();
+    triggerShake(13, 0.34);
+    triggerVibrate([30, 40, 50]);
+
+    const label = game.isBoss ? `BOSS DEFEATED! +${bonus} & +3 🍎` : `STAGE CLEAR! +${bonus}`;
+    spawnFloatingText(arena.cx, arena.cy, label, '#ffca28', 20);
+  }
+
+  function checkHighScore() {
+    if (game.score > save.bestScore) {
+      if (!game.isNewRecord && save.bestScore > 0) {
+        sfx.playNewRecord();
+      }
+      save.bestScore = game.score;
+      game.isNewRecord = true;
+    }
+  }
+
+  /* =========================================================================
+   * 8. MAIN UPDATE LOOP
+   * ========================================================================= */
+  function update(dt) {
+    // Hitstop freeze frame for ultra-crisp impact feel
+    if (game.hitstopTimer > 0) {
+      game.hitstopTimer -= dt;
+      return;
+    }
+
+    if (game.shakeTime > 0) {
+      game.shakeTime = Math.max(0, game.shakeTime - dt);
+    }
+
+    // Ready knife recoil recovery
+    if (game.readyRecoilY > 0) {
+      game.readyRecoilY = Math.max(0, game.readyRecoilY - dt * 160);
+    }
+
+    // Update wheel if playing or in menu preview
+    if (game.state === STATE.PLAYING || game.state === STATE.MENU) {
+      updateWheelMotion(dt);
+    }
+
+    // Update active knife with sub-stepped swept collision
+    if (game.activeKnife) {
+      const k = game.activeKnife;
+      if (k.state === 'flying') {
+        const subSteps = 4;
+        const stepDt = dt / subSteps;
+        for (let s = 0; s < subSteps; s++) {
+          k.prevY = k.y;
+          k.y += k.vy * stepDt;
+
+          // Add subtle motion trail
+          if (s === 0) {
+            game.bladeTrails.push({
+              x: k.x,
+              y: k.y,
+              len: arena.knifeLen * 0.85,
+              life: 0.11,
+              maxLife: 0.11
+            });
+          }
+
+          if (checkAndResolveKnifeStep(k.prevY, k.y)) {
+            break;
+          }
+          if (k.y < -150) {
+            game.activeKnife = null;
+            break;
+          }
+        }
+      } else if (k.state === 'deflecting') {
+        k.x += k.vx * dt;
+        k.y += k.vy * dt;
+        k.vy += 1450 * arena.scale * dt;
+        k.rot += k.vrot * dt;
+        if (k.y > viewH + 160) {
+          game.activeKnife = null;
+        }
+      }
+    }
+
+    // Stage clear transition timer
+    if (game.state === STATE.STAGE_CLEAR) {
+      game.stageClearTimer -= dt;
+      if (game.stageClearTimer <= 0) {
+        game.state = STATE.PLAYING;
+        buildStage(game.stage + 1);
+      }
+    }
+
+    // Update particles
+    for (let i = game.particles.length - 1; i >= 0; i--) {
+      const p = game.particles[i];
+      p.life -= dt;
+      if (p.life <= 0) {
+        game.particles.splice(i, 1);
+        continue;
+      }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += (p.gravity || 0) * dt;
+      p.rot += (p.vrot || 0) * dt;
+    }
+
+    // Update wheel shatter chunks
+    for (let i = game.shatterPieces.length - 1; i >= 0; i--) {
+      const sp = game.shatterPieces[i];
+      sp.life -= dt;
+      if (sp.life <= 0) {
+        game.shatterPieces.splice(i, 1);
+        continue;
+      }
+      sp.x += sp.vx * dt;
+      sp.y += sp.vy * dt;
+      sp.vy += 760 * arena.scale * dt;
+      sp.rot += sp.vrot * dt;
+    }
+
+    // Update floating score texts
+    for (let i = game.floatingTexts.length - 1; i >= 0; i--) {
+      const ft = game.floatingTexts[i];
+      ft.life -= dt;
+      if (ft.life <= 0) {
+        game.floatingTexts.splice(i, 1);
+        continue;
+      }
+      ft.y += ft.vy * dt;
+      ft.vy *= 0.94;
+    }
+
+    // Update blade trails
+    for (let i = game.bladeTrails.length - 1; i >= 0; i--) {
+      const tr = game.bladeTrails[i];
+      tr.life -= dt;
+      if (tr.life <= 0) game.bladeTrails.splice(i, 1);
+    }
+
+    // Update apple pulse
+    game.apples.forEach(a => {
+      if (!a.collected) a.pulse += dt * 5;
+    });
+  }
+
+  /* =========================================================================
+   * 9. HIGH-CRAFT PROCEDURAL CANVAS RENDERER
+   * ========================================================================= */
+  function getKnifeSkin() {
+    return KNIVES.find(k => k.id === save.equippedKnife) || KNIVES[0];
+  }
+
+  function getTargetSkin() {
+    return TARGET_SKINS.find(t => t.id === save.equippedTarget) || TARGET_SKINS[0];
+  }
+
+  function drawKnifeSprite(c, skin, len, width, glintPhase = 0) {
+    const halfL = len * 0.5;
+    const bladeLen = len * 0.64;
+    const handleLen = len * 0.36;
+    const w = width * 0.5;
+
+    c.save();
+
+    // Blade left & right bevels
+    if (skin.shape === 'cleaver') {
+      c.fillStyle = skin.bladeMain;
+      c.beginPath();
+      c.moveTo(-w * 0.7, -halfL + bladeLen);
+      c.lineTo(-w * 1.15, -halfL + bladeLen * 0.16);
+      c.lineTo(w * 0.35, -halfL);
+      c.lineTo(w * 0.85, -halfL + bladeLen);
+      c.closePath();
+      c.fill();
+
+      c.fillStyle = skin.bladeEdge;
+      c.beginPath();
+      c.moveTo(-w * 0.7, -halfL + bladeLen);
+      c.lineTo(-w * 1.15, -halfL + bladeLen * 0.16);
+      c.lineTo(-w * 0.65, -halfL + bladeLen * 0.18);
+      c.lineTo(-w * 0.35, -halfL + bladeLen);
+      c.closePath();
+      c.fill();
+    } else if (skin.shape === 'kunai') {
+      c.fillStyle = skin.bladeMain;
+      c.beginPath();
+      c.moveTo(0, -halfL);
+      c.lineTo(w * 1.15, -halfL + bladeLen * 0.62);
+      c.lineTo(0, -halfL + bladeLen);
+      c.lineTo(-w * 1.15, -halfL + bladeLen * 0.62);
+      c.closePath();
+      c.fill();
+
+      c.fillStyle = skin.bladeEdge;
+      c.beginPath();
+      c.moveTo(0, -halfL);
+      c.lineTo(0, -halfL + bladeLen);
+      c.lineTo(-w * 1.15, -halfL + bladeLen * 0.62);
+      c.closePath();
+      c.fill();
+    } else {
+      // Dagger / Cyber / Fang / Stiletto
+      const wMult = skin.shape === 'stiletto' ? 0.72 : (skin.shape === 'fang' ? 1.05 : 0.9);
+      c.fillStyle = skin.bladeDark;
+      c.beginPath();
+      c.moveTo(0, -halfL);
+      c.lineTo(w * wMult, -halfL + bladeLen * 0.32);
+      c.lineTo(w * wMult * 0.88, -halfL + bladeLen);
+      c.lineTo(0, -halfL + bladeLen);
+      c.closePath();
+      c.fill();
+
+      c.fillStyle = skin.bladeMain;
+      c.beginPath();
+      c.moveTo(0, -halfL);
+      c.lineTo(-w * wMult, -halfL + bladeLen * 0.32);
+      c.lineTo(-w * wMult * 0.88, -halfL + bladeLen);
+      c.lineTo(0, -halfL + bladeLen);
+      c.closePath();
+      c.fill();
+
+      // Specular edge highlight
+      c.fillStyle = skin.bladeEdge;
+      c.beginPath();
+      c.moveTo(0, -halfL);
+      c.lineTo(-w * wMult, -halfL + bladeLen * 0.32);
+      c.lineTo(-w * wMult * 0.42, -halfL + bladeLen * 0.36);
+      c.closePath();
+      c.fill();
+    }
+
+    // Animated blade glint sweep
+    if (glintPhase > 0) {
+      const gy = -halfL + bladeLen * glintPhase;
+      c.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+      c.lineWidth = Math.max(1.5, width * 0.14);
+      c.beginPath();
+      c.moveTo(-w * 0.6, gy - 4);
+      c.lineTo(w * 0.6, gy + 4);
+      c.stroke();
+    }
+
+    // Crossguard
+    const guardY = -halfL + bladeLen;
+    c.fillStyle = skin.guard;
+    c.beginPath();
+    c.roundRect(-w * 1.25, guardY - 2.5, w * 2.5, 5.5, 2.5);
+    c.fill();
+
+    // Grip / Handle
+    c.fillStyle = skin.handle;
+    c.beginPath();
+    c.roundRect(-w * 0.56, guardY + 3, w * 1.12, handleLen - 7, 3);
+    c.fill();
+
+    // Grip wraps
+    c.strokeStyle = 'rgba(255,255,255,0.22)';
+    c.lineWidth = 1.4;
+    for (let i = 1; i <= 3; i++) {
+      const wy = guardY + 3 + (handleLen - 8) * (i / 4);
+      c.beginPath();
+      c.moveTo(-w * 0.52, wy);
+      c.lineTo(w * 0.52, wy + 2);
+      c.stroke();
+    }
+
+    // Pommel
+    c.fillStyle = skin.pommel;
+    c.beginPath();
+    if (skin.shape === 'kunai') {
+      c.arc(0, halfL - 2, w * 0.55, 0, Math.PI * 2);
+      c.lineWidth = 2.5;
+      c.strokeStyle = skin.pommel;
+      c.stroke();
+    } else {
+      c.arc(0, halfL - 3, w * 0.52, 0, Math.PI * 2);
+      c.fill();
+    }
+
+    c.restore();
+  }
+
+  function drawApple(c, r) {
+    c.save();
+    // Soft glow
+    c.shadowColor = 'rgba(255, 46, 85, 0.55)';
+    c.shadowBlur = 10;
+
+    // Apple body
+    const grad = c.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r);
+    grad.addColorStop(0, '#ff758f');
+    grad.addColorStop(0.55, '#ff1e42');
+    grad.addColorStop(1, '#a4133c');
+    c.fillStyle = grad;
+    c.beginPath();
+    c.arc(0, 0, r, 0, Math.PI * 2);
+    c.fill();
+    c.shadowBlur = 0;
+
+    // Specular shine
+    c.fillStyle = 'rgba(255, 255, 255, 0.65)';
+    c.beginPath();
+    c.ellipse(-r * 0.34, -r * 0.32, r * 0.25, r * 0.14, -0.6, 0, Math.PI * 2);
+    c.fill();
+
+    // Stem
+    c.strokeStyle = '#5c3a21';
+    c.lineWidth = Math.max(2, r * 0.18);
+    c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(0, -r * 0.78);
+    c.quadraticCurveTo(r * 0.12, -r * 1.25, r * 0.28, -r * 1.32);
+    c.stroke();
+
+    // Leaf
+    c.fillStyle = '#4ade80';
+    c.beginPath();
+    c.ellipse(r * 0.36, -r * 1.05, r * 0.38, r * 0.18, -0.35, 0, Math.PI * 2);
+    c.fill();
+
+    c.restore();
+  }
+
+  function drawTargetWheel(c) {
+    if (game.state === STATE.STAGE_CLEAR) return;
+
+    const skin = getTargetSkin();
+    const r = arena.wheelRadius * game.wheelEntryScale;
+    const cx = arena.cx + game.wheelOffsetX;
+    const cy = arena.cy + game.wheelOffsetY;
+
+    // 1. Draw stuck knives first so blades are embedded inside the wood rim
+    const playerKnife = getKnifeSkin();
+    const obstacleKnife = KNIVES[0];
+
+    game.stuckKnives.forEach(k => {
+      const worldA = k.angle + game.wheelAngle;
+      const dist = r + arena.knifeLen * 0.34;
+      const kx = cx + Math.cos(worldA) * dist;
+      const ky = cy + Math.sin(worldA) * dist;
+
+      c.save();
+      c.translate(kx, ky);
+      // Point tip inward toward wheel center
+      c.rotate(worldA - Math.PI * 0.5);
+      drawKnifeSprite(c, k.isObstacle ? obstacleKnife : playerKnife, arena.knifeLen, arena.knifeWidth, 0);
+      c.restore();
+    });
+
+    // 2. Draw Apples orbiting outside the rim
+    const appleOrbit = r + 21 * arena.scale;
+    const appleR = 12.5 * arena.scale;
+    game.apples.forEach(a => {
+      if (a.collected) return;
+      const worldA = a.angle + game.wheelAngle;
+      const ax = cx + Math.cos(worldA) * appleOrbit;
+      const ay = cy + Math.sin(worldA) * appleOrbit;
+      const pulseScale = 1 + Math.sin(a.pulse) * 0.07;
+
+      c.save();
+      c.translate(ax, ay);
+      c.rotate(worldA + Math.PI * 0.5);
+      c.scale(pulseScale, pulseScale);
+      drawApple(c, appleR);
+      c.restore();
+    });
+
+    // 3. Draw Target Wheel Body
+    c.save();
+    c.translate(cx, cy);
+    const sx = 1 + game.wheelSquash * 0.045;
+    const sy = 1 - game.wheelSquash * 0.055;
+    c.scale(sx, sy);
+    c.rotate(game.wheelAngle);
+
+    // Ambient drop shadow & boss aura
+    if (game.isBoss) {
+      c.shadowColor = 'rgba(255, 61, 0, 0.55)';
+      c.shadowBlur = 28;
+    } else {
+      c.shadowColor = 'rgba(0, 0, 0, 0.55)';
+      c.shadowBlur = 22;
+      c.shadowOffsetY = 10;
+    }
+
+    // Outer bark ring
+    c.fillStyle = game.isBoss ? '#3b0d11' : skin.barkOuter;
+    c.beginPath();
+    c.arc(0, 0, r, 0, Math.PI * 2);
+    c.fill();
+    c.shadowBlur = 0;
+    c.shadowOffsetY = 0;
+
+    // Inner bark rim
+    c.fillStyle = game.isBoss ? '#ff3d00' : skin.barkInner;
+    c.beginPath();
+    c.arc(0, 0, r * 0.91, 0, Math.PI * 2);
+    c.fill();
+
+    // Main wood face
+    c.fillStyle = skin.woodMain;
+    c.beginPath();
+    c.arc(0, 0, r * 0.85, 0, Math.PI * 2);
+    c.fill();
+
+    // Concentric wood grain rings
+    c.strokeStyle = skin.woodRing;
+    c.lineWidth = Math.max(1.5, r * 0.025);
+    [0.68, 0.50, 0.32].forEach(mult => {
+      c.beginPath();
+      c.arc(0, 0, r * mult, 0, Math.PI * 2);
+      c.stroke();
+    });
+
+    // Radial wood grain cracks for rotation clarity
+    c.strokeStyle = skin.woodRing;
+    c.lineWidth = Math.max(1.5, r * 0.022);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + 0.25;
+      c.beginPath();
+      c.moveTo(Math.cos(a) * r * 0.2, Math.sin(a) * r * 0.2);
+      c.lineTo(Math.cos(a) * r * 0.81, Math.sin(a) * r * 0.81);
+      c.stroke();
+    }
+
+    // Center heartwood / Boss emblem
+    c.fillStyle = game.isBoss ? '#ff1744' : skin.woodCore;
+    c.beginPath();
+    c.arc(0, 0, r * 0.17, 0, Math.PI * 2);
+    c.fill();
+
+    // Impact white-hot flash overlay
+    if (game.hitFlash > 0) {
+      c.fillStyle = `rgba(255, 255, 255, ${game.hitFlash * 0.32})`;
+      c.beginPath();
+      c.arc(0, 0, r, 0, Math.PI * 2);
+      c.fill();
+    }
+
+    // 4. Draw Armored Metal Shields on the rim
+    game.shields.forEach(sh => {
+      const localDelta = sh.angle - game.wheelAngle;
+      c.save();
+      c.rotate(localDelta);
+      c.strokeStyle = '#94a3b8';
+      c.lineWidth = 10 * arena.scale;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.arc(0, 0, r + 2 * arena.scale, -sh.arcWidth * 0.5, sh.arcWidth * 0.5);
+      c.stroke();
+
+      c.strokeStyle = '#f8fafc';
+      c.lineWidth = 3 * arena.scale;
+      c.beginPath();
+      c.arc(0, 0, r + 4 * arena.scale, -sh.arcWidth * 0.42, sh.arcWidth * 0.42);
+      c.stroke();
+      c.restore();
+    });
+
+    c.restore();
+
+    // Telegraph ring when direction reversal is imminent
+    if (game.reverseWarning > 0 && game.state === STATE.PLAYING) {
+      c.save();
+      c.strokeStyle = 'rgba(255, 202, 40, 0.65)';
+      c.lineWidth = 3;
+      c.setLineDash([8, 8]);
+      c.beginPath();
+      c.arc(cx, cy, r + 10 * arena.scale, 0, Math.PI * 2);
+      c.stroke();
+      c.restore();
+    }
+  }
+
+  function drawQuiverAndReadyKnife(c) {
+    if (game.state !== STATE.PLAYING && game.state !== STATE.STAGE_CLEAR) return;
+
+    const skin = getKnifeSkin();
+
+    // 1. Draw Ready Knife in bottom launch zone (when no knife is mid-air and knives remain)
+    if (!game.activeKnife && game.knivesLeft > 0 && game.state === STATE.PLAYING) {
+      const glint = (performance.now() % 1800) / 1800;
+      const glintPos = glint < 0.35 ? glint / 0.35 : 0;
+
+      c.save();
+      c.translate(arena.cx, arena.readyY + game.readyRecoilY);
+      drawKnifeSprite(c, skin, arena.knifeLen, arena.knifeWidth, glintPos);
+      c.restore();
+    }
+
+    // 2. Draw Active Thrown / Deflecting Knife
+    if (game.activeKnife) {
+      const k = game.activeKnife;
+      c.save();
+      c.translate(k.x, k.y);
+      c.rotate(k.rot);
+      drawKnifeSprite(c, skin, arena.knifeLen, arena.knifeWidth, 0.5);
+      c.restore();
+    }
+
+    // 3. Draw Remaining Knives Quiver on Left Edge
+    const startX = Math.max(24, viewW * 0.08);
+    const startY = Math.min(viewH - 36, arena.readyY + 26 * arena.scale);
+    const stepY = Math.min(22 * arena.scale, (viewH * 0.44) / Math.max(1, game.knivesTotal));
+
+    for (let i = 0; i < game.knivesTotal; i++) {
+      const isAvailable = i < game.knivesLeft;
+      const ky = startY - i * stepY;
+
+      c.save();
+      c.translate(startX, ky);
+      c.rotate(-Math.PI * 0.32);
+      c.globalAlpha = isAvailable ? 0.95 : 0.2;
+      drawKnifeSprite(c, skin, 34 * arena.scale, 7 * arena.scale, 0);
+      c.restore();
+    }
+  }
+
+  function render() {
+    ctx.clearRect(0, 0, viewW, viewH);
+
+    ctx.save();
+    // Apply micro screen shake
+    if (game.shakeTime > 0) {
+      const mag = game.shakeIntensity * (game.shakeTime / 0.25);
+      ctx.translate((Math.random() - 0.5) * mag * 2, (Math.random() - 0.5) * mag * 2);
+    }
+
+    // Subtle radial arena spotlight & stage watermark
+    const bgGrad = ctx.createRadialGradient(arena.cx, arena.cy, 15, arena.cx, arena.cy, Math.max(viewW, viewH) * 0.65);
+    bgGrad.addColorStop(0, game.isBoss ? 'rgba(255, 61, 0, 0.14)' : 'rgba(56, 189, 248, 0.09)');
+    bgGrad.addColorStop(1, 'rgba(6, 9, 19, 0)');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, viewW, viewH);
+
+    // Faint trajectory guide line
+    if (game.state === STATE.PLAYING) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 10]);
+      ctx.beginPath();
+      ctx.moveTo(arena.cx, arena.cy + arena.wheelRadius + 16);
+      ctx.lineTo(arena.cx, arena.readyY - arena.knifeLen * 0.6);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Motion trails
+    const knifeSkin = getKnifeSkin();
+    game.bladeTrails.forEach(tr => {
+      const alpha = (tr.life / tr.maxLife) * 0.5;
+      ctx.save();
+      ctx.fillStyle = knifeSkin.trail;
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.moveTo(tr.x - arena.knifeWidth * 0.35, tr.y);
+      ctx.lineTo(tr.x + arena.knifeWidth * 0.35, tr.y);
+      ctx.lineTo(tr.x, tr.y + tr.len);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // Shattered wheel chunks
+    game.shatterPieces.forEach(sp => {
+      ctx.save();
+      ctx.translate(sp.x, sp.y);
+      ctx.rotate(sp.rot);
+      ctx.globalAlpha = Math.min(1, sp.life * 1.4);
+
+      ctx.fillStyle = sp.skin.woodMain;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, sp.r * 0.86, sp.a0, sp.a1);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = sp.skin.barkOuter;
+      ctx.lineWidth = 6 * arena.scale;
+      ctx.beginPath();
+      ctx.arc(0, 0, sp.r * 0.9, sp.a0, sp.a1);
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    // Target Wheel & Stuck Entities
+    drawTargetWheel(ctx);
+
+    // Ready Knife, Active Knife & Quiver
+    drawQuiverAndReadyKnife(ctx);
+
+    // Particles
+    game.particles.forEach(p => {
+      const alpha = Math.max(0, p.life / p.maxLife);
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.globalAlpha = alpha;
+
+      if (p.shape === 'rect') {
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size * 0.5, -p.size * 0.3, p.size, p.size * 0.6);
+      } else if (p.shape === 'spark') {
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size * 1.8, -p.size * 0.35, p.size * 3.6, p.size * 0.7);
+      } else if (p.shape === 'circle') {
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.shape === 'appleHalfL' || p.shape === 'appleHalfR') {
+        const startA = p.shape === 'appleHalfL' ? Math.PI * 0.5 : -Math.PI * 0.5;
+        ctx.fillStyle = '#ff1e42';
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size, startA, startA + Math.PI);
+        ctx.fill();
+        ctx.fillStyle = '#fff5f7';
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size * 0.78, startA, startA + Math.PI);
+        ctx.fill();
+      } else if (p.shape === 'knife') {
+        drawKnifeSprite(ctx, p.skin, p.size, arena.knifeWidth, 0);
+      }
+      ctx.restore();
+    });
+
+    // Floating Popups
+    game.floatingTexts.forEach(ft => {
+      const alpha = Math.min(1, (ft.life / ft.maxLife) * 1.5);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.font = `900 ${Math.round(ft.size * arena.scale)}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#060913';
+      ctx.fillText(ft.text, ft.x + 1.5, ft.y + 1.5);
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, ft.x, ft.y);
+      ctx.restore();
+    });
+
+    ctx.restore();
+  }
+
+  /* =========================================================================
+   * 10. UI, HUD & ARMORY CONTROLLER
+   * ========================================================================= */
+  const elHudStage = document.getElementById('hud-stage');
+  const elHudApples = document.querySelector('#hud-apples span');
+  const elHudScore = document.getElementById('hud-score');
+
+  const startOverlay = document.getElementById('start-overlay');
+  const gameoverOverlay = document.getElementById('gameover-overlay');
+  const armoryOverlay = document.getElementById('armory-overlay');
+
+  let armoryTab = 'knives';
+
+  function updateHUD() {
+    elHudScore.textContent = game.score;
+    elHudApples.textContent = save.apples;
+    elHudStage.textContent = game.stageTitle;
+    if (game.isBoss) elHudStage.classList.add('boss');
+    else elHudStage.classList.remove('boss');
+
+    // Sync menu stats
+    document.getElementById('menu-best-score').textContent = save.bestScore;
+    document.getElementById('menu-best-stage').textContent = save.bestStage;
+    document.getElementById('menu-apples').textContent = save.apples;
+
+    // Sync audio & juice toggle icons
+    document.getElementById('btn-hud-sound').textContent = save.muted ? '🔇' : '🔊';
+    document.getElementById('btn-menu-sound').textContent = save.muted ? '🔇 Sound: OFF' : '🔊 Sound: ON';
+    document.getElementById('btn-hud-juice').style.opacity = save.juice ? '1' : '0.45';
+  }
+
+  function startNewRun() {
+    sfx.playClick();
+    game.score = 0;
+    game.sessionApples = 0;
+    game.isNewRecord = false;
+    game.usedSecondChance = false;
+    game.particles = [];
+    game.floatingTexts = [];
+    game.bladeTrails = [];
+
+    startOverlay.classList.add('hidden');
+    gameoverOverlay.classList.add('hidden');
+    armoryOverlay.classList.add('hidden');
+
+    game.state = STATE.PLAYING;
+    buildStage(1);
+  }
+
+  function continueRun() {
+    if (save.apples < 15 || game.usedSecondChance) return;
+    sfx.playClick();
+    save.apples -= 15;
+    game.usedSecondChance = true;
+    persistSave();
+
+    gameoverOverlay.classList.add('hidden');
+    game.activeKnife = null;
+    game.state = STATE.PLAYING;
+    // Rebuild current stage cleanly so player gets a fair second shot
+    buildStage(game.stage);
+    spawnFloatingText(arena.cx, arena.cy, 'SECOND CHANCE!', '#00e5ff', 20);
+  }
+
+  function showGameOverModal() {
+    document.getElementById('go-score').textContent = game.score;
+    document.getElementById('go-stage').textContent = game.stage;
+    document.getElementById('go-best').textContent = save.bestScore;
+
+    const recordTag = document.getElementById('new-record-tag');
+    if (game.isNewRecord) recordTag.classList.remove('hidden');
+    else recordTag.classList.add('hidden');
+
+    const btnCont = document.getElementById('btn-continue');
+    if (!game.usedSecondChance && save.apples >= 15) {
+      btnCont.classList.remove('hidden');
+    } else {
+      btnCont.classList.add('hidden');
+    }
+
+    gameoverOverlay.classList.remove('hidden');
+  }
+
+  function renderPreviewCanvas(item, type) {
+    const c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 128;
+    const pctx = c.getContext('2d');
+    pctx.translate(64, 64);
+
+    if (type === 'knives') {
+      pctx.rotate(Math.PI * 0.22);
+      drawKnifeSprite(pctx, item, 96, 18, 0.45);
+    } else {
+      const r = 44;
+      pctx.fillStyle = item.barkOuter;
+      pctx.beginPath();
+      pctx.arc(0, 0, r, 0, Math.PI * 2);
+      pctx.fill();
+
+      pctx.fillStyle = item.barkInner;
+      pctx.beginPath();
+      pctx.arc(0, 0, r * 0.9, 0, Math.PI * 2);
+      pctx.fill();
+
+      pctx.fillStyle = item.woodMain;
+      pctx.beginPath();
+      pctx.arc(0, 0, r * 0.84, 0, Math.PI * 2);
+      pctx.fill();
+
+      pctx.strokeStyle = item.woodRing;
+      pctx.lineWidth = 2;
+      pctx.beginPath();
+      pctx.arc(0, 0, r * 0.55, 0, Math.PI * 2);
+      pctx.stroke();
+
+      pctx.fillStyle = item.woodCore;
+      pctx.beginPath();
+      pctx.arc(0, 0, r * 0.2, 0, Math.PI * 2);
+      pctx.fill();
+    }
+    return c;
+  }
+
+  function openArmory() {
+    sfx.playClick();
+    document.getElementById('armory-apples').textContent = save.apples;
+    renderArmoryGrid();
+    armoryOverlay.classList.remove('hidden');
+  }
+
+  function renderArmoryGrid() {
+    const grid = document.getElementById('armory-grid');
+    grid.innerHTML = '';
+    document.getElementById('armory-apples').textContent = save.apples;
+
+    const list = armoryTab === 'knives' ? KNIVES : TARGET_SKINS;
+    const unlockedList = armoryTab === 'knives' ? save.unlockedKnives : save.unlockedTargets;
+    const equippedId = armoryTab === 'knives' ? save.equippedKnife : save.equippedTarget;
+
+    list.forEach(item => {
+      // Auto-unlock stage milestone items if player already reached the required stage
+      if (item.unlockType === 'stage' && save.bestStage >= item.cost && !unlockedList.includes(item.id)) {
+        unlockedList.push(item.id);
+        persistSave();
+      }
+
+      const isUnlocked = unlockedList.includes(item.id);
+      const isEquipped = equippedId === item.id;
+
+      const card = document.createElement('div');
+      card.className = `item-card ${isEquipped ? 'equipped' : ''} ${!isUnlocked ? 'locked' : ''}`;
+
+      const preview = renderPreviewCanvas(item, armoryTab);
+      preview.className = 'item-preview';
+      card.appendChild(preview);
+
+      const nameEl = document.createElement('div');
+      nameEl.className = 'item-name';
+      nameEl.textContent = item.name;
+      card.appendChild(nameEl);
+
+      const statusEl = document.createElement('div');
+      statusEl.className = 'item-status';
+      if (isEquipped) {
+        statusEl.textContent = 'EQUIPPED';
+      } else if (isUnlocked) {
+        statusEl.textContent = 'EQUIP';
+      } else if (item.unlockType === 'apples') {
+        statusEl.textContent = `🍎 ${item.cost}`;
+        if (save.apples >= item.cost) statusEl.classList.add('buyable');
+      } else {
+        statusEl.textContent = `STAGE ${item.cost}`;
+        statusEl.classList.add('stage-lock');
+      }
+      card.appendChild(statusEl);
+
+      card.addEventListener('click', () => {
+        if (isUnlocked) {
+          sfx.playClick();
+          if (armoryTab === 'knives') save.equippedKnife = item.id;
+          else save.equippedTarget = item.id;
+          persistSave();
+          renderArmoryGrid();
+        } else if (item.unlockType === 'apples' && save.apples >= item.cost) {
+          save.apples -= item.cost;
+          unlockedList.push(item.id);
+          if (armoryTab === 'knives') save.equippedKnife = item.id;
+          else save.equippedTarget = item.id;
+          persistSave();
+          sfx.playAppleSlice();
+          updateHUD();
+          renderArmoryGrid();
+        } else {
+          sfx.playClick();
+        }
+      });
+
+      grid.appendChild(card);
+    });
+  }
+
+  // Bind UI Buttons
+  document.getElementById('btn-play').addEventListener('click', startNewRun);
+  document.getElementById('btn-retry').addEventListener('click', startNewRun);
+  document.getElementById('btn-continue').addEventListener('click', continueRun);
+
+  document.getElementById('btn-go-home').addEventListener('click', () => {
+    sfx.playClick();
+    gameoverOverlay.classList.add('hidden');
+    startOverlay.classList.remove('hidden');
+    game.state = STATE.MENU;
+    updateHUD();
+  });
+
+  document.getElementById('btn-open-armory').addEventListener('click', openArmory);
+  document.getElementById('btn-hud-armory').addEventListener('click', openArmory);
+  document.getElementById('btn-go-armory').addEventListener('click', openArmory);
+
+  document.getElementById('btn-close-armory').addEventListener('click', () => {
+    sfx.playClick();
+    armoryOverlay.classList.add('hidden');
+  });
+  document.getElementById('btn-armory-done').addEventListener('click', () => {
+    sfx.playClick();
+    armoryOverlay.classList.add('hidden');
+  });
+
+  document.getElementById('tab-knives').addEventListener('click', () => {
+    sfx.playClick();
+    armoryTab = 'knives';
+    document.getElementById('tab-knives').classList.add('active');
+    document.getElementById('tab-targets').classList.remove('active');
+    renderArmoryGrid();
+  });
+
+  document.getElementById('tab-targets').addEventListener('click', () => {
+    sfx.playClick();
+    armoryTab = 'targets';
+    document.getElementById('tab-targets').classList.add('active');
+    document.getElementById('tab-knives').classList.remove('active');
+    renderArmoryGrid();
+  });
+
+  function toggleSound() {
+    save.muted = !save.muted;
+    persistSave();
+    updateHUD();
+    if (!save.muted) sfx.playClick();
+  }
+
+  document.getElementById('btn-hud-sound').addEventListener('click', toggleSound);
+  document.getElementById('btn-menu-sound').addEventListener('click', toggleSound);
+
+  document.getElementById('btn-hud-juice').addEventListener('click', () => {
+    save.juice = !save.juice;
+    persistSave();
+    updateHUD();
+    sfx.playClick();
+    if (save.juice) triggerShake(5, 0.12);
+  });
+
+  /* =========================================================================
+   * 11. LOCKED 60 FPS REQUESTANIMATIONFRAME LOOP
+   * ========================================================================= */
+  buildStage(1);
+  game.state = STATE.MENU;
+  updateHUD();
+
+  let lastTime = performance.now();
+  function loop(now) {
+    const rawDt = (now - lastTime) / 1000;
+    lastTime = now;
+    // Clamp delta-time to prevent tunneling after tab switches
+    const dt = Math.min(rawDt, 0.05);
+
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
